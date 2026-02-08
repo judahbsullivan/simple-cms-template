@@ -35,16 +35,25 @@ done
 echo "✅ Directus is up!"
 
 # ─── 4) Apply your local template ──────────────────────────────────────────
-echo "📦 Applying local template from ./templates..."
-$RUNNER directus-template-cli@latest apply \
-  -p \
-  --directusUrl="http://localhost:8055" \
-  --userEmail="$ADMIN_EMAIL" \
-  --userPassword="$ADMIN_PASSWORD" \
-  --templateLocation="./templates" \
-  --templateType="local"
-
-echo "🎉 Template applied successfully."
+echo "📦 Applying local template from /directus/templates..."
+if [ -d "/directus/templates" ]; then
+  cd /directus/templates
+  ls -la
+  # Use 127.0.0.1 to be safe inside the container
+  # Use 127.0.0.1 to be safe inside the container
+  $RUNNER directus-template-cli@latest apply \
+    -p \
+    --directusUrl="http://127.0.0.1:8055" \
+    --userEmail="$ADMIN_EMAIL" \
+    --userPassword="$ADMIN_PASSWORD" \
+    --templateLocation="." \
+    --templateType="local"
+  echo "🎉 Template application command finished."
+  cd /directus
+else
+  echo "❌ Error: /directus/templates directory not found!"
+  exit 1
+fi
 
 # ─── 5) Tail off into the Directus process ─────────────────────────────────
 wait $DIRECTUS_PID

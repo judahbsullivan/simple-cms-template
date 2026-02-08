@@ -1,13 +1,16 @@
 ###############################
 # Builder Stage
 ###############################
-FROM oven/bun:1.1.13-alpine AS builder
+FROM oven/bun:alpine AS builder
 
 # Set the working directory to the project root
 WORKDIR /app
 
 # Install system dependencies
-RUN apk add --no-cache python3 py3-setuptools build-base curl
+# Removed build-base/python3 to avoid glibc/musl conflicts in bun:alpine images
+# Most directus extensions don't need native compilation.
+# If build fails, we can switch to oven/bun:debian
+RUN apk add --no-cache curl bash
 
 # Copy root-level package files
 COPY ./package.json ./bun.lockb* ./
@@ -19,7 +22,8 @@ RUN bun install
 COPY . .
 
 # Run the extension build script (defined in root package.json)
-RUN bun run build-extensions
+# Using bun directly as it supports TypeScript natively
+RUN bun ./scripts/build.ts
 
 
 ###############################
